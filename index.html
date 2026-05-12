@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Microsoft Purview — Senai LAB</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"
+    />
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+  </head>
+  <body>
+    <h2 class="sr-only">
+      Microsoft Purview — plataforma didática de governança de dados sensíveis
+    </h2>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand">
+            <div class="brand-icon"><i class="ti ti-shield-check"></i></div>
+            <div>
+              <div class="brand-name">Microsoft Purview</div>
+              <div class="brand-sub">Classroom Edition</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-section">Prática</div>
+          <button class="nav-item active" onclick="go('scan')">
+            <i class="ti ti-scan"></i> Scanner de dados
+          </button>
+          <button class="nav-item" onclick="go('results')">
+            <i class="ti ti-report-analytics"></i> Resultados
+            <span class="badge" id="result-badge" style="display: none">!</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <span>Ambiente ativo</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div>
+            <div class="topbar-title" id="tb-title">
+              Scanner de dados sensíveis
+            </div>
+            <div class="topbar-sub" id="tb-sub">
+              Insira um texto e execute a auditoria
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn-sm" onclick="clearAll()">
+              <i class="ti ti-trash"></i> Limpar
+            </button>
+            <button class="btn-sm btn-primary" onclick="go('scan')">
+              <i class="ti ti-player-play"></i> Nova auditoria
+            </button>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="panel active" id="panel-scan">
+            <div class="info-callout">
+              <strong>O que o Purview faz?</strong> Varre documentos em busca de
+              dados pessoais (CPFs, e-mails, cartões) e aplica políticas de
+              proteção automaticamente — classificando, mascarando e alertando a
+              equipe de compliance.
+            </div>
+            <div class="two-col">
+              <div>
+                <div class="section-title">
+                  <i class="ti ti-file-text"></i> Massa de dados para análise
+                </div>
+                <textarea
+                  class="data-input"
+                  id="input-data"
+                  placeholder="Cole aqui qualquer texto com dados...&#10;Ex: Lista de clientes, exportação de CRM, e-mails..."
+                ></textarea>
+                <div class="presets">
+                  <span class="preset-label">Exemplos:</span>
+                  <button class="preset" onclick="loadP('cpf')">CPFs</button>
+                  <button class="preset" onclick="loadP('email')">
+                    E-mails
+                  </button>
+                  <button class="preset" onclick="loadP('card')">
+                    Cartões
+                  </button>
+                  <button class="preset" onclick="loadP('phone')">
+                    Telefones
+                  </button>
+                  <button class="preset" onclick="loadP('mix')">
+                    Cenário completo
+                  </button>
+                </div>
+              </div>
+              <div>
+                <div class="section-title">
+                  <i class="ti ti-adjustments"></i> Opções de inspeção
+                </div>
+                <div class="opt-grid">
+                  <label class="opt-item"
+                    ><input type="checkbox" id="opt-cpf" checked />
+                    <div class="opt-text">
+                      <strong>CPF / CNPJ</strong><span>Valida via M11</span>
+                    </div></label
+                  >
+                  <label class="opt-item"
+                    ><input type="checkbox" id="opt-email" checked />
+                    <div class="opt-text">
+                      <strong>E-mail</strong><span>Endereços válidos</span>
+                    </div></label
+                  >
+                  <label class="opt-item"
+                    ><input type="checkbox" id="opt-phone" checked />
+                    <div class="opt-text">
+                      <strong>Telefones BR</strong
+                      ><span>Celular e fixo c/ DDD</span>
+                    </div></label
+                  >
+                  <label class="opt-item"
+                    ><input type="checkbox" id="opt-card" checked />
+                    <div class="opt-text">
+                      <strong>Cartão de crédito</strong
+                      ><span>Valida via Luhn</span>
+                    </div></label
+                  >
+                  <label class="opt-item"
+                    ><input type="checkbox" id="opt-mask" checked />
+                    <div class="opt-text">
+                      <strong>Mascarar saída</strong
+                      ><span>Protege dígitos sensíveis</span>
+                    </div></label
+                  >
+                  <label class="opt-item"
+                    ><input type="checkbox" id="opt-validate" checked />
+                    <div class="opt-text">
+                      <strong>Validar checksum</strong
+                      ><span>Filtra falsos positivos</span>
+                    </div></label
+                  >
+                </div>
+                <div class="progress-wrap" id="prog-wrap">
+                  <div
+                    class="progress-bar"
+                    id="prog-bar"
+                    style="width: 0"
+                  ></div>
+                </div>
+                <button class="run-btn" id="run-btn" onclick="runAudit()">
+                  <i class="ti ti-player-play"></i> Executar auditoria
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-results">
+            <div id="r-empty" class="empty">
+              <i class="ti ti-database-search"></i>
+              Nenhuma auditoria executada ainda.<br />Vá ao Scanner e execute a
+              análise.
+            </div>
+            <div id="r-content" style="display: none">
+              <div class="metrics" id="metrics-row"></div>
+              <div class="section-title">
+                <i class="ti ti-list-search"></i> Achados por tipo
+              </div>
+              <div class="findings-wrap">
+                <table class="findings">
+                  <thead>
+                    <tr>
+                      <th style="width: 80px">Tipo</th>
+                      <th>Valor original</th>
+                      <th>Mascarado</th>
+                      <th style="width: 80px">Válido?</th>
+                    </tr>
+                  </thead>
+                  <tbody id="findings-body"></tbody>
+                </table>
+              </div>
+              <div class="section-title">
+                <i class="ti ti-file-check"></i> Texto protegido (output do
+                Purview)
+              </div>
+              <div class="output-box" id="masked-output"></div>
+              <div class="section-title">
+                <i class="ti ti-terminal"></i> Log de auditoria
+              </div>
+              <div class="log-wrap" id="audit-log"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
